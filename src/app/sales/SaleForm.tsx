@@ -2,9 +2,10 @@
 
 import { useFormState, useFormStatus } from "react-dom";
 import { useMemo, useState } from "react";
-import { createSaleEntryAction, type ActionState } from "@/actions/sales";
+import { createSaleEntryAction, updateSaleEntryAction, type ActionState } from "@/actions/sales";
 import { Input, Label, FieldGroup, Select, Textarea } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { BackButton } from "@/components/ui/BackLink";
 import { FormMessage } from "@/components/ui/FormMessage";
 import { formatMoney } from "@/lib/utils";
 
@@ -12,11 +13,17 @@ type Branch = { id: string; name: string };
 type Worker = { id: string; firstName: string; lastName: string; branchId: string | null };
 type PaymentMethod = { id: string; name: string };
 
-function SubmitButton() {
+export type SaleEdit = {
+  /** Identifies the table row being edited (one worker, one day). */
+  original: { date: string; branchId: string; workerId: string; returnTo?: string };
+  initial: { reference: string; notes: string; amounts: Record<string, string> };
+};
+
+function SubmitButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending}>
-      {pending ? "Saving..." : "Record Sale"}
+      {pending ? "Saving..." : label}
     </Button>
   );
 }
@@ -26,18 +33,20 @@ export function SaleForm({
   workers,
   paymentMethods,
   currency = "GBP",
+  backHref = "/sales",
+  edit,
 }: {
   branches: Branch[];
   workers: Worker[];
   paymentMethods: PaymentMethod[];
   currency?: string;
+  backHref?: string;
+  edit?: SaleEdit;
 }) {
-  const [state, formAction] = useFormState(
-    createSaleEntryAction as (s: ActionState, f: FormData) => Promise<ActionState>,
-    undefined
-  );
-  const [branchId, setBranchId] = useState("");
-  const [amounts, setAmounts] = useState<Record<string, string>>({});
+  const action = edit ? updateSaleEntryAction.bind(null, edit.original) : createSaleEntryAction;
+  const [state, formAction] = useFormState(action as (s: ActionState, f: FormData) => Promise<ActionState>, undefined);
+  const [branchId, setBranchId] = useState(edit?.original.branchId ?? "");
+  const [amounts, setAmounts] = useState<Record<string, string>>(edit?.initial.amounts ?? {});
   const filteredWorkers = branchId ? workers.filter((w) => !w.branchId || w.branchId === branchId) : workers;
   const today = new Date().toISOString().slice(0, 10);
 
@@ -62,7 +71,7 @@ export function SaleForm({
         </FieldGroup>
         <FieldGroup>
           <Label htmlFor="workerId">Worker</Label>
-          <Select id="workerId" name="workerId" required>
+          <Select id="workerId" name="workerId" defaultValue={edit?.original.workerId ?? ""} required>
             <option value="">Select worker</option>
             {filteredWorkers.map((w) => (
               <option key={w.id} value={w.id}>
@@ -73,11 +82,11 @@ export function SaleForm({
         </FieldGroup>
         <FieldGroup>
           <Label htmlFor="date">Date</Label>
-          <Input id="date" name="date" type="date" defaultValue={today} required />
+          <Input id="date" name="date" type="date" defaultValue={edit?.original.date ?? today} required />
         </FieldGroup>
         <FieldGroup>
           <Label htmlFor="reference">Reference (optional)</Label>
-          <Input id="reference" name="reference" />
+          <Input id="reference" name="reference" defaultValue={edit?.initial.reference ?? ""} />
         </FieldGroup>
       </div>
 
@@ -107,6 +116,9 @@ export function SaleForm({
             No active payment methods. Add one in Settings first.
           </p>
         )}
+        {edit && (
+          <p className="mt-2 text-xs text-muted-foreground">Leave a method empty to remove its amount from this entry.</p>
+        )}
       </FieldGroup>
 
       <div className="mb-4 flex items-center justify-between rounded-lg bg-muted px-4 py-2.5 text-sm font-semibold">
@@ -116,10 +128,17 @@ export function SaleForm({
 
       <FieldGroup>
         <Label htmlFor="notes">Notes</Label>
-        <Textarea id="notes" name="notes" />
+        <Textarea id="notes" name="notes" defaultValue={edit?.initial.notes ?? ""} />
       </FieldGroup>
       <FormMessage error={state?.error} success={state?.success} />
-      <SubmitButton />
+      <div className="flex flex-wrap gap-2">
+        <SubmitButton label={edit ? "Save Changes" : "Record Sale"} />
+        {edit ? (
+          <BackButton href={backHref}>Cancel</BackButton>
+        ) : (
+          state?.success && <BackButton href={backHref}>Back to Sales</BackButton>
+        )}
+      </div>
     </form>
   );
 }

@@ -5,6 +5,7 @@ import { createRentAction, type ActionState } from "@/actions/rent";
 import { Input, Label, FieldGroup, Select, Textarea } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { FormMessage } from "@/components/ui/FormMessage";
+import { BackButton } from "@/components/ui/BackLink";
 
 type Branch = { id: string; name: string };
 
@@ -57,7 +58,10 @@ export function RentForm({ branches }: { branches: Branch[] }) {
         <Textarea id="notes" name="notes" />
       </FieldGroup>
       <FormMessage error={state?.error} success={state?.success} />
-      <SubmitButton />
+      <div className="flex flex-wrap gap-2">
+        <SubmitButton />
+        {state?.success && <BackButton href="/rent">Back to Rent</BackButton>}
+      </div>
     </form>
   );
 }

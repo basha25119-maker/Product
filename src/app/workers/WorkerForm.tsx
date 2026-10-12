@@ -6,6 +6,7 @@ import { Input, Label, FieldGroup, Select, Textarea } from "@/components/ui/Fiel
 import { Button } from "@/components/ui/Button";
 import { FormMessage } from "@/components/ui/FormMessage";
 import { usePanelClose } from "@/components/ui/PanelContext";
+import { BackButton } from "@/components/ui/BackLink";
 
 type Branch = { id: string; name: string };
 type Worker = {
@@ -30,7 +31,15 @@ function SubmitButton({ label }: { label: string }) {
   );
 }
 
-export function WorkerForm({ branches, worker }: { branches: Branch[]; worker?: Worker }) {
+export function WorkerForm({
+  branches,
+  worker,
+  backHref,
+}: {
+  branches: Branch[];
+  worker?: Worker;
+  backHref?: string;
+}) {
   const action = worker ? updateWorkerAction.bind(null, worker.id) : createWorkerAction;
   const [state, formAction] = useFormState(action as (s: ActionState, f: FormData) => Promise<ActionState>, undefined);
   const close = usePanelClose();
@@ -92,10 +101,14 @@ export function WorkerForm({ branches, worker }: { branches: Branch[]; worker?: 
       <FormMessage error={state?.error} success={state?.success} />
       <div className="flex gap-2">
         <SubmitButton label={worker ? "Save Changes" : "Add Worker"} />
-        {close && (
+        {close ? (
           <Button type="button" variant="outline" onClick={close}>
-            Cancel
+            {state?.success ? "Done" : "Cancel"}
           </Button>
+        ) : (
+          backHref && (
+            <BackButton href={backHref}>{state?.success ? "Back to Workers" : "Cancel"}</BackButton>
+          )
         )}
       </div>
     </form>

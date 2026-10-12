@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
 import { BranchForm } from "../../BranchForm";
+import { BackLink } from "@/components/ui/BackLink";
 import { notFound } from "next/navigation";
 
 export default async function EditBranchPage({ params }: { params: { id: string } }) {
@@ -18,13 +19,14 @@ export default async function EditBranchPage({ params }: { params: { id: string 
 
   return (
     <DashboardShell businessName={tenant?.name ?? ""} userEmail={user?.email ?? ""}>
+      <BackLink href="/branches">Back to Branches</BackLink>
       <h1 className="mb-6 text-2xl font-bold tracking-tight">Edit Branch</h1>
       <Card className="max-w-2xl">
         <CardHeader>
           <CardTitle>{branch.name}</CardTitle>
         </CardHeader>
         <CardContent>
-          <BranchForm branch={branch} />
+          <BranchForm branch={branch} backHref="/branches" />
         </CardContent>
       </Card>
     </DashboardShell>

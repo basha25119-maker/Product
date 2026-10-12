@@ -6,6 +6,7 @@ import { Input, Label, FieldGroup, Textarea } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { FormMessage } from "@/components/ui/FormMessage";
 import { usePanelClose } from "@/components/ui/PanelContext";
+import { BackButton } from "@/components/ui/BackLink";
 
 function SubmitButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
@@ -18,7 +19,9 @@ function SubmitButton({ label }: { label: string }) {
 
 export function BranchForm({
   branch,
+  backHref,
 }: {
+  backHref?: string;
   branch?: { id: string; name: string; address: string | null; phone: string | null; email: string | null; notes: string | null };
 }) {
   const action = branch ? updateBranchAction.bind(null, branch.id) : createBranchAction;
@@ -56,10 +59,14 @@ export function BranchForm({
       <FormMessage error={state?.error} success={state?.success} />
       <div className="flex gap-2">
         <SubmitButton label={branch ? "Save Changes" : "Add Branch"} />
-        {close && (
+        {close ? (
           <Button type="button" variant="outline" onClick={close}>
-            Cancel
+            {state?.success ? "Done" : "Cancel"}
           </Button>
+        ) : (
+          backHref && (
+            <BackButton href={backHref}>{state?.success ? "Back to Branches" : "Cancel"}</BackButton>
+          )
         )}
       </div>
     </form>

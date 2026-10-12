@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
 import { WageForm } from "../WageForm";
+import { BackLink } from "@/components/ui/BackLink";
 
 export default async function NewWagePage({
   searchParams,
@@ -20,6 +21,7 @@ export default async function NewWagePage({
 
   return (
     <DashboardShell businessName={tenant?.name ?? ""} userEmail={user?.email ?? ""}>
+      <BackLink href="/wages">Back to Wages</BackLink>
       <h1 className="mb-6 text-2xl font-bold tracking-tight">Add Wage Payment</h1>
       <Card className="max-w-2xl">
         <CardHeader>

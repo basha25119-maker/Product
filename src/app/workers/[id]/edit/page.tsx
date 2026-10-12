@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
 import { WorkerForm } from "../../WorkerForm";
+import { BackLink } from "@/components/ui/BackLink";
 import { notFound } from "next/navigation";
 import { toNumber } from "@/lib/utils";
 
@@ -19,6 +20,7 @@ export default async function EditWorkerPage({ params }: { params: { id: string 
 
   return (
     <DashboardShell businessName={tenant?.name ?? ""} userEmail={user?.email ?? ""}>
+      <BackLink href="/workers">Back to Workers</BackLink>
       <h1 className="mb-6 text-2xl font-bold tracking-tight">Edit Worker</h1>
       <Card className="max-w-2xl">
         <CardHeader>
@@ -28,6 +30,7 @@ export default async function EditWorkerPage({ params }: { params: { id: string 
         </CardHeader>
         <CardContent>
           <WorkerForm
+            backHref="/workers"
             branches={branches}
             worker={{
               ...worker,

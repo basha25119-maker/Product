@@ -14,6 +14,8 @@ import { Plus } from "lucide-react";
 type SaleRow = {
   key: string;
   date: Date;
+  branchId: string;
+  workerId: string;
   branchName: string;
   workerName: string;
   reference: string | null;
@@ -49,6 +51,13 @@ export default async function SalesPage({ searchParams }: { searchParams: { bran
 
   const currency = tenant?.currency ?? "GBP";
 
+  // The list's current filters, so the edit page can send you back to the same view.
+  const listQuery = new URLSearchParams({
+    ...(searchParams.branch ? { branch: searchParams.branch } : {}),
+    ...(searchParams.range ? { range: searchParams.range } : {}),
+  }).toString();
+  const listPath = listQuery ? `/sales?${listQuery}` : "/sales";
+
   // Pivot: one row per (date, branch, worker), one column per payment method actually used.
   const methodColumns = new Map<string, string>(); // id -> name
   const rowsByKey = new Map<string, SaleRow>();
@@ -61,6 +70,8 @@ export default async function SalesPage({ searchParams }: { searchParams: { bran
       row = {
         key,
         date: s.date,
+        branchId: s.branchId,
+        workerId: s.workerId,
         branchName: s.branch.name,
         workerName: `${s.worker.firstName} ${s.worker.lastName}`,
         reference: s.reference,
@@ -128,6 +139,13 @@ export default async function SalesPage({ searchParams }: { searchParams: { bran
               ))}
               <Td className="text-right font-semibold">{formatMoney(r.total, currency)}</Td>
               <Td className="text-right">
+                <div className="flex items-center justify-end gap-4">
+                <Link
+                  href={`/sales/edit?date=${r.date.toISOString().slice(0, 10)}&branch=${r.branchId}&worker=${r.workerId}&back=${encodeURIComponent(listPath)}`}
+                  className="text-xs font-medium text-accent hover:underline"
+                >
+                  Edit
+                </Link>
                 <ConfirmButton
                   action={deleteSaleGroupAction.bind(null, r.ids)}
                   confirmText="Delete this day's sale entry? It will be soft-deleted and removed from reports."
@@ -135,6 +153,7 @@ export default async function SalesPage({ searchParams }: { searchParams: { bran
                 >
                   Delete
                 </ConfirmButton>
+                </div>
               </Td>
             </Tr>
           ))}

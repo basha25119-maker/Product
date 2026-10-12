@@ -8,6 +8,7 @@ import { setTenantStatusAction } from "@/actions/admin";
 import { ResetPasswordButton } from "./ResetPasswordButton";
 import { formatDate } from "@/lib/utils";
 import { notFound } from "next/navigation";
+import { BackLink } from "@/components/ui/BackLink";
 
 const statusTone = { ACTIVE: "success", SUSPENDED: "danger", INACTIVE: "muted" } as const;
 
@@ -26,6 +27,7 @@ export default async function CustomerDetailPage({ params }: { params: { id: str
 
   return (
     <AdminShell adminEmail={admin.email}>
+      <BackLink href="/admin/customers">Back to Customers</BackLink>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{tenant.name}</h1>

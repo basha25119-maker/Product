@@ -5,6 +5,7 @@ import { createExpenseAction, type ActionState } from "@/actions/expenses";
 import { Input, Label, FieldGroup, Select, Textarea } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { FormMessage } from "@/components/ui/FormMessage";
+import { BackButton } from "@/components/ui/BackLink";
 
 type Branch = { id: string; name: string };
 type Category = { id: string; name: string };
@@ -85,7 +86,10 @@ export function ExpenseForm({
         <Textarea id="notes" name="notes" />
       </FieldGroup>
       <FormMessage error={state?.error} success={state?.success} />
-      <SubmitButton />
+      <div className="flex flex-wrap gap-2">
+        <SubmitButton />
+        {state?.success && <BackButton href="/expenses">Back to Expenses</BackButton>}
+      </div>
     </form>
   );
 }

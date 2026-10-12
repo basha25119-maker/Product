@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
 import { ExpenseForm } from "../ExpenseForm";
+import { BackLink } from "@/components/ui/BackLink";
 
 export default async function NewExpensePage() {
   const session = await requireUserSession();
@@ -19,6 +20,7 @@ export default async function NewExpensePage() {
 
   return (
     <DashboardShell businessName={tenant?.name ?? ""} userEmail={user?.email ?? ""}>
+      <BackLink href="/expenses">Back to Expenses</BackLink>
       <h1 className="mb-6 text-2xl font-bold tracking-tight">Add Expense</h1>
       <Card className="max-w-2xl">
         <CardHeader>
