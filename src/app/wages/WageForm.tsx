@@ -53,9 +53,9 @@ export function WageForm({
       )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FieldGroup>
-          <Label htmlFor="branchId">Branch</Label>
-          <Select id="branchId" name="branchId" value={branchId} onChange={(e) => setBranchId(e.target.value)} required>
-            <option value="">Select branch</option>
+          <Label htmlFor="branchId">Branch (optional)</Label>
+          <Select id="branchId" name="branchId" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
+            <option value="">Worker's own branch, if any</option>
             {branches.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.name}

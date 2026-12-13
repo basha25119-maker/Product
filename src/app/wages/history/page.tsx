@@ -55,7 +55,7 @@ export default async function WageHistoryPage() {
           {wages.map((w) => (
             <Tr key={w.id}>
               <Td>{formatDate(w.date)}</Td>
-              <Td>{w.branch.name}</Td>
+              <Td>{w.branch?.name ?? "-"}</Td>
               <Td>
                 {w.worker.firstName} {w.worker.lastName}
               </Td>

@@ -10,7 +10,7 @@ import { assertBranchOwnedByTenant, assertWorkerOwnedByTenant, assertPaymentMeth
 export type ActionState = { error?: string; success?: string } | undefined;
 
 const wageSchema = z.object({
-  branchId: z.string().min(1, "Branch is required."),
+  branchId: z.string().optional(),
   workerId: z.string().min(1, "Worker is required."),
   date: z.string().min(1, "Date is required."),
   amount: z.string().min(1, "Amount is required."),
@@ -27,9 +27,12 @@ export async function createWageAction(_prev: ActionState, formData: FormData): 
   const amount = parseFloat(parsed.data.amount);
   if (isNaN(amount) || amount <= 0) return { error: "Enter a valid amount." };
 
+  // Branch is optional: fall back to the worker's own branch, or none if they aren't assigned.
+  let branchId: string | null;
   try {
-    await assertBranchOwnedByTenant(parsed.data.branchId, session.tenantId);
-    await assertWorkerOwnedByTenant(parsed.data.workerId, session.tenantId);
+    const worker = await assertWorkerOwnedByTenant(parsed.data.workerId, session.tenantId);
+    if (parsed.data.branchId) await assertBranchOwnedByTenant(parsed.data.branchId, session.tenantId);
+    branchId = parsed.data.branchId || worker.branchId;
     if (parsed.data.paymentMethodId) {
       await assertPaymentMethodOwnedByTenant(parsed.data.paymentMethodId, session.tenantId);
     }
@@ -40,7 +43,7 @@ export async function createWageAction(_prev: ActionState, formData: FormData): 
   const wage = await prisma.wagePayment.create({
     data: {
       tenantId: session.tenantId,
-      branchId: parsed.data.branchId,
+      branchId,
       workerId: parsed.data.workerId,
       date: new Date(parsed.data.date),
       amount,

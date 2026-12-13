@@ -6,7 +6,7 @@ import { markAttendanceAction, clearAttendanceAction } from "@/actions/attendanc
 import { cn } from "@/lib/utils";
 
 type Status = "FULL_DAY" | "HALF_DAY" | "ABSENT" | null;
-type Worker = { id: string; firstName: string; lastName: string; branchId: string | null };
+type Worker = { id: string; firstName: string; lastName: string };
 
 const CYCLE: Status[] = ["FULL_DAY", "HALF_DAY", "ABSENT", null];
 const LABEL: Record<"FULL_DAY" | "HALF_DAY" | "ABSENT", string> = { FULL_DAY: "F", HALF_DAY: "H", ABSENT: "A" };
@@ -30,7 +30,6 @@ export function AttendanceGrid({
   const router = useRouter();
 
   function cycle(worker: Worker, date: string) {
-    if (!worker.branchId) return;
     const key = `${worker.id}|${date}`;
     const current = grid[key] ?? null;
     const idx = CYCLE.indexOf(current);
@@ -40,16 +39,13 @@ export function AttendanceGrid({
       const promise =
         next === null
           ? clearAttendanceAction(worker.id, date)
-          : markAttendanceAction({ workerId: worker.id, branchId: worker.branchId!, date, status: next });
+          : markAttendanceAction({ workerId: worker.id, date, status: next });
       // The payroll summary below is server-rendered from the same data,
       // so it needs an explicit refresh once the write lands — revalidatePath
       // alone only invalidates the cache, it doesn't re-render this page.
       Promise.resolve(promise).then(() => router.refresh());
     });
   }
-
-  const unassigned = workers.filter((w) => !w.branchId);
-  const assigned = workers.filter((w) => w.branchId);
 
   return (
     <div>
@@ -66,7 +62,7 @@ export function AttendanceGrid({
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {assigned.map((w) => (
+            {workers.map((w) => (
               <tr key={w.id}>
                 <td className="sticky left-0 z-10 whitespace-nowrap bg-card px-3 py-1.5 font-medium">
                   {w.firstName} {w.lastName}
@@ -106,15 +102,6 @@ export function AttendanceGrid({
           <span>Click a cell to cycle: Full → Half → Absent → Clear</span>
         </div>
       </div>
-      {unassigned.length > 0 && (
-        <p className="mt-3 text-xs text-muted-foreground">
-          {unassigned.map((w) => `${w.firstName} ${w.lastName}`).join(", ")} — assign a branch in{" "}
-          <a href="/workers" className="text-accent hover:underline">
-            Workers
-          </a>{" "}
-          to track attendance.
-        </p>
-      )}
     </div>
   );
 }

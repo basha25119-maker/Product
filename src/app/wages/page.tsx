@@ -29,7 +29,6 @@ export default async function WagesPage({ searchParams }: { searchParams: { mont
       where: {
         tenantId: session.tenantId,
         date: { gte: from, lte: to },
-        ...(searchParams.branch ? { branchId: searchParams.branch } : {}),
       },
     }),
   ]);

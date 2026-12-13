@@ -262,8 +262,8 @@ model WagePayment {
   id              String         @id @default(cuid())
   tenantId        String
   tenant          Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  branchId        String
-  branch          Branch         @relation(fields: [branchId], references: [id])
+  branchId        String?
+  branch          Branch?        @relation(fields: [branchId], references: [id])
   workerId        String
   worker          Worker         @relation(fields: [workerId], references: [id])
   date            DateTime
@@ -299,8 +299,8 @@ model Attendance {
   id       String           @id @default(cuid())
   tenantId String
   tenant   Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  branchId String
-  branch   Branch           @relation(fields: [branchId], references: [id])
+  branchId String?
+  branch   Branch?          @relation(fields: [branchId], references: [id])
   workerId String
   worker   Worker           @relation(fields: [workerId], references: [id])
   date     DateTime         @db.Date
